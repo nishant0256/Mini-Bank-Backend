@@ -6,12 +6,14 @@ import com.example.demo.entity.User;
 import com.example.demo.repository.AccountRepository;
 import com.example.demo.repository.TransactionRepository;
 import com.example.demo.repository.UserRepository;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/admin")
+@RequestMapping("/api/admin")
+@PreAuthorize("hasRole('ADMIN')")
 public class AdminController {
 
     private final UserRepository userRepository;
@@ -40,6 +42,8 @@ public class AdminController {
         userRepository.save(user);
         return "User status updated";
     }
+
+
 
     // 🔹 View all accounts
     @GetMapping("/accounts")

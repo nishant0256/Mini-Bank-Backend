@@ -6,6 +6,7 @@ import com.example.demo.entity.Role;
 import com.example.demo.entity.User;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.security.JwtUtil;
+import com.example.demo.service.AccountService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -21,8 +22,9 @@ public class AuthController {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
+    private final AccountService accountService;
 
-    // ✅ REGISTER
+
     @PostMapping("/register")
     public String register(@RequestBody User user) {
 
@@ -32,11 +34,16 @@ public class AuthController {
 
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         user.setRole(Role.CUSTOMER);
-        user.setActive(true); // 🔴 REQUIRED (Oracle NOT NULL)
-        userRepository.save(user);
+        user.setActive(true);
 
-        return "User registered successfully";
+        User savedUser = userRepository.save(user);
+
+        // ✅ AUTO CREATE ACCOUNT
+        accountService.createAccount(savedUser);
+
+        return "User registered successfully with account";
     }
+
 
     // ✅ LOGIN
     @PostMapping("/login")
@@ -52,4 +59,9 @@ public class AuthController {
         String token = jwtUtil.generateToken(request.getEmail());
         return new AuthResponse(token);
     }
+
+
+
+
+
 }
